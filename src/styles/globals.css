@@ -1,0 +1,281 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./zones.css";
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  --color-void: var(--bg-void);
+  --color-midnight: var(--bg-midnight);
+  --color-navy: var(--bg-navy);
+  --color-navy-elevated: var(--bg-navy-elevated);
+  --color-electric: var(--accent-electric);
+  --color-ice: var(--accent-ice);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-midnight);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tactile subtle film grain over deep-space backdrops */
+.cosmic-grain {
+  background-image: radial-gradient(rgba(232, 238, 247, 0.05) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  opacity: 0.22;
+}
+
+/* Architectural subtle blueprint grid (used selectively in observatory/archive zones) */
+.zone-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(158, 197, 255, var(--zone-grid-opacity)) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(158, 197, 255, var(--zone-grid-opacity)) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 18%, black 25%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 18%, black 25%, transparent 82%);
+}
+
+/* Subtle selection */
+::selection {
+  background: rgba(47, 124, 246, 0.34);
+  color: #f4f8ff;
+}
+
+/* Crisp keyboard focus rings */
+:focus-visible {
+  outline: 2px solid var(--accent-ice);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Thin midnight scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: #172747;
+  border-radius: 999px;
+  border: 2px solid var(--bg-void);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #254070;
+}
+
+/* Glass & elevated atmospheric surfaces */
+.surface-glass {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.surface-panel {
+  background: linear-gradient(180deg, rgba(12, 23, 46, 0.76) 0%, rgba(7, 13, 27, 0.84) 100%);
+  border: 1px solid var(--border-hairline);
+}
+
+.surface-panel-hover {
+  transition: border-color var(--duration-base) var(--ease-celestial),
+    background-color var(--duration-base) var(--ease-celestial),
+    transform var(--duration-base) var(--ease-celestial);
+}
+.surface-panel-hover:hover {
+  border-color: var(--border-subtle);
+  background: linear-gradient(180deg, rgba(16, 30, 58, 0.82) 0%, rgba(9, 17, 34, 0.90) 100%);
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reading prose for CTF writeups, investigations, journal & research */
+.raty-prose {
+  color: #cdd8ea;
+  font-size: 1rem;
+  line-height: 1.78;
+}
+.raty-prose > * + * {
+  margin-top: 1.15em;
+}
+.raty-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 2.35rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-hairline);
+  scroll-margin-top: 6rem;
+}
+.raty-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--accent-ice-soft);
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 6rem;
+}
+.raty-prose p strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.raty-prose a {
+  color: var(--accent-ice);
+  text-decoration: underline;
+  text-decoration-color: rgba(158, 197, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.raty-prose a:hover {
+  color: #dcebff;
+  text-decoration-color: var(--accent-ice);
+}
+.raty-prose ul,
+.raty-prose ol {
+  padding-left: 1.35rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.raty-prose ul {
+  list-style-type: disc;
+}
+.raty-prose ol {
+  list-style-type: decimal;
+}
+.raty-prose li::marker {
+  color: var(--accent-electric-bright);
+}
+.raty-prose blockquote {
+  border-left: 2px solid var(--accent-electric);
+  background: rgba(47, 124, 246, 0.06);
+  padding: 0.9rem 1.2rem;
+  border-radius: 0 8px 8px 0;
+  color: #b7c8e4;
+  font-style: normal;
+}
+.raty-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: rgba(158, 197, 255, 0.09);
+  border: 1px solid rgba(158, 197, 255, 0.14);
+  color: var(--accent-ice-soft);
+  padding: 0.14em 0.4em;
+  border-radius: 5px;
+}
+.raty-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  margin-top: 1.4rem;
+  margin-bottom: 1.4rem;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+}
+.raty-prose th,
+.raty-prose td {
+  padding: 0.68rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.raty-prose th {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ice);
+  background: rgba(12, 23, 46, 0.9);
+}
+.raty-prose tr:last-child td {
+  border-bottom: none;
+}
+.raty-prose tr:hover td {
+  background: rgba(47, 124, 246, 0.04);
+}
+.raty-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  margin: 2rem 0;
+}
+
+/* Shiki code blocks */
+.raty-code-wrap pre {
+  margin: 0 !important;
+  padding: 1.1rem 1.25rem !important;
+  background: transparent !important;
+  overflow-x: auto;
+  font-family: var(--font-mono) !important;
+  font-size: 0.84rem !important;
+  line-height: 1.65 !important;
+}
+
+/* Slow subtle orbital drift animation */
+@keyframes orbit-drift {
+  0%, 100% {
+    transform: rotate(-11deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-9.6deg) translateY(-6px);
+  }
+}
+
+.animate-orbit-drift {
+  animation: orbit-drift 18s ease-in-out infinite;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-subtle-pulse {
+  animation: subtle-pulse 4.5s ease-in-out infinite;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-orbit-drift,
+  .animate-subtle-pulse {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

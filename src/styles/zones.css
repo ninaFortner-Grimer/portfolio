@@ -1,0 +1,64 @@
+/* Zone-specific atmospheric lighting — same universe, distinct places */
+
+[data-zone="entrance"] {
+  --zone-glow-a: rgba(47, 124, 246, 0.22);
+  --zone-glow-b: rgba(40, 22, 68, 0.46);
+  --zone-horizon: rgba(120, 178, 255, 0.19);
+  --zone-grid-opacity: 0.03;
+}
+
+[data-zone="identity"] {
+  --zone-glow-a: rgba(58, 102, 184, 0.13);
+  --zone-glow-b: rgba(46, 26, 72, 0.48);
+  --zone-horizon: rgba(112, 146, 212, 0.10);
+  --zone-grid-opacity: 0.015;
+}
+
+[data-zone="engineering"] {
+  --zone-glow-a: rgba(47, 124, 246, 0.18);
+  --zone-glow-b: rgba(18, 34, 68, 0.45);
+  --zone-horizon: rgba(110, 172, 255, 0.16);
+  --zone-grid-opacity: 0.07;
+}
+
+[data-zone="archive"] {
+  --zone-glow-a: rgba(39, 108, 224, 0.17);
+  --zone-glow-b: rgba(24, 16, 46, 0.50);
+  --zone-horizon: rgba(102, 162, 248, 0.13);
+  --zone-grid-opacity: 0.055;
+}
+
+[data-zone="projects"] {
+  --zone-glow-a: rgba(50, 128, 248, 0.18);
+  --zone-glow-b: rgba(26, 20, 56, 0.44);
+  --zone-horizon: rgba(130, 185, 255, 0.14);
+  --zone-grid-opacity: 0.04;
+}
+
+[data-zone="research"] {
+  --zone-glow-a: rgba(42, 100, 204, 0.15);
+  --zone-glow-b: rgba(38, 22, 66, 0.42);
+  --zone-horizon: rgba(118, 170, 252, 0.14);
+  --zone-grid-opacity: 0.05;
+}
+
+[data-zone="journal"] {
+  --zone-glow-a: rgba(44, 96, 188, 0.12);
+  --zone-glow-b: rgba(22, 18, 44, 0.36);
+  --zone-horizon: rgba(104, 152, 224, 0.10);
+  --zone-grid-opacity: 0.025;
+}
+
+[data-zone="community"] {
+  --zone-glow-a: rgba(56, 126, 240, 0.17);
+  --zone-glow-b: rgba(34, 22, 62, 0.40);
+  --zone-horizon: rgba(128, 182, 255, 0.14);
+  --zone-grid-opacity: 0.03;
+}
+
+[data-zone="contact"] {
+  --zone-glow-a: rgba(47, 124, 246, 0.16);
+  --zone-glow-b: rgba(24, 16, 48, 0.36);
+  --zone-horizon: rgba(134, 186, 255, 0.16);
+  --zone-grid-opacity: 0.035;
+}
