@@ -1,70 +1,65 @@
 :root {
-  /* === Core Palette: Deep Black + Midnight Blue + Electric/Ice Blue === */
-  --bg-void: #020409;
-  --bg-midnight: #060c1a;
-  --bg-navy: #0b152a;
-  --bg-navy-elevated: #0f1d38;
-  --bg-slate-navy: #142546;
-  --bg-glass: rgba(8, 16, 33, 0.72);
-  --bg-glass-strong: rgba(6, 12, 26, 0.88);
+  /* === Primary Palette: Cosmic Black · Midnight Navy · Electric Blue · Violet · Icy Blue === */
+  --bg-void: #02040a;
+  --bg-midnight: #050914;
+  --bg-navy: #0a1326;
+  --bg-navy-elevated: #0f1b34;
+  --bg-slate-navy: #142342;
+  --bg-glass: rgba(7, 13, 28, 0.72);
 
-  /* === Primary Blue Accents === */
-  --accent-electric: #2f7cf6;
-  --accent-electric-bright: #5598ff;
-  --accent-ice: #9ec5ff;
-  --accent-ice-soft: #cde1ff;
-  --accent-glow: rgba(47, 124, 246, 0.16);
-  --accent-glow-strong: rgba(47, 124, 246, 0.30);
+  /* === Electric Blue, Icy Blue & Violet === */
+  --accent-electric: #347df6;
+  --accent-electric-bright: #5da0ff;
+  --accent-ice: #a6cbff;
+  --accent-ice-soft: #d5e6ff;
+  --accent-violet: #7b5cf5;
+  --accent-violet-soft: #b9a7ff;
+  --accent-violet-deep: #24153f;
 
-  /* === Restrained Deep Purple Atmospheric Accents (<10% budget) === */
-  --accent-purple-deep: #1e1233;
-  --accent-purple-muted: #452e6b;
-  --accent-purple-rim: rgba(94, 62, 145, 0.24);
+  /* === Subtle Pink Secondary Accent (Restrained <4% budget) === */
+  --accent-pink: #d48ab8;
+  --accent-pink-soft: rgba(212, 138, 184, 0.16);
 
   /* === Borders & Structural Lines === */
-  --border-hairline: rgba(158, 197, 255, 0.12);
-  --border-subtle: rgba(158, 197, 255, 0.20);
-  --border-active: rgba(158, 197, 255, 0.42);
-  --border-electric: rgba(47, 124, 246, 0.55);
+  --border-hairline: rgba(166, 203, 255, 0.11);
+  --border-subtle: rgba(166, 203, 255, 0.19);
+  --border-active: rgba(166, 203, 255, 0.4);
+  --border-electric: rgba(52, 125, 246, 0.5);
 
-  /* === Typography Colors (WCAG AA+ on #060c1a) === */
-  --text-primary: #e8eef7;
-  --text-secondary: #98abc8;
-  --text-muted: #6c80a2;
-  --text-dim: #4c5f80;
+  /* === Typography Colors (WCAG AA+) === */
+  --text-primary: #eef3fb;
+  --text-secondary: #9fb0cb;
+  --text-muted: #7284a4;
+  --text-dim: #4c5e7f;
 
-  /* === Desaturated Semantic Difficulty & Stage Colors === */
-  --status-easy: #52a4a8;
-  --status-easy-bg: rgba(82, 164, 168, 0.12);
-  --status-medium: #c9a45c;
-  --status-medium-bg: rgba(201, 164, 92, 0.12);
-  --status-hard: #c46370;
-  --status-hard-bg: rgba(196, 99, 112, 0.12);
-  --status-insane: #7c62b8;
-  --status-insane-bg: rgba(124, 98, 184, 0.14);
-  --status-placeholder: #8ca2c4;
-  --status-placeholder-bg: rgba(140, 162, 196, 0.10);
+  /* === Desaturated Semantic Difficulty & Timeline Colors === */
+  --status-easy: #58b0b3;
+  --status-easy-bg: rgba(88, 176, 179, 0.12);
+  --status-medium: #cfb06b;
+  --status-medium-bg: rgba(207, 176, 107, 0.12);
+  --status-hard: #cc7082;
+  --status-hard-bg: rgba(204, 112, 130, 0.12);
+  --status-insane: #9274e0;
+  --status-insane-bg: rgba(146, 116, 224, 0.14);
 
-  /* === Elevation & Atmospheric Shadows === */
-  --shadow-subtle: 0 8px 28px rgba(1, 3, 8, 0.45);
-  --shadow-panel: 0 20px 60px rgba(1, 3, 8, 0.62);
-  --shadow-halo: 0 0 80px rgba(47, 124, 246, 0.12);
+  /* === Shadows === */
+  --shadow-subtle: 0 10px 30px rgba(1, 3, 10, 0.48);
+  --shadow-panel: 0 24px 64px rgba(1, 3, 10, 0.65);
 
-  /* === Motion Curves === */
+  /* === Motion === */
   --ease-celestial: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 180ms;
   --duration-base: 300ms;
-  --duration-slow: 520ms;
 
-  /* === Layout Rhythm === */
+  /* === Layout === */
   --container-max: 1240px;
   --reading-max: 760px;
-  --nav-height: 72px;
+  --nav-height: 74px;
 
-  /* === Default Zone Variables (overridden by data-zone) === */
-  --zone-glow-a: rgba(47, 124, 246, 0.18);
-  --zone-glow-b: rgba(30, 18, 51, 0.45);
-  --zone-horizon: rgba(94, 158, 255, 0.14);
-  --zone-grid-opacity: 0.035;
-  --zone-star-density: 1;
+  /* === Zone defaults === */
+  --zone-glow-a: rgba(52, 125, 246, 0.18);
+  --zone-glow-b: rgba(74, 42, 138, 0.24);
+  --zone-glow-c: rgba(212, 138, 184, 0.06);
+  --zone-horizon: rgba(102, 162, 255, 0.14);
+  --zone-grid-opacity: 0.028;
 }

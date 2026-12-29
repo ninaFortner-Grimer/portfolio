@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import { FolderKanban } from "lucide-react";
-import { ProjectsExplorer } from "@/components/projects/ProjectsExplorer";
+import { ProjectsCatalog } from "@/components/projects/ProjectsCatalog";
 import { ZoneShell } from "@/components/layout/ZoneShell";
-import { Container, Pill, PlaceholderNotice } from "@/components/ui/Primitives";
-import { contentRepo } from "@/lib/content";
+import { Container, Pill } from "@/components/ui/Primitives";
+import { getPublicBundle } from "@/lib/content/repository";
 
 export const metadata: Metadata = {
-  title: "Projects",
-  description: "Software engineering, cybersecurity, networking, and academic projects by R4T3DJ.",
+  title: "Projects & Research",
+  description: "Personal builds, cybersecurity projects, CTF tools, experiments, research, and PFE work.",
 };
 
-export default async function ProjectsPage() {
-  const projects = await contentRepo.getProjects();
+export const revalidate = 60;
+
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const [bundle, sp] = await Promise.all([getPublicBundle(), searchParams]);
 
   return (
     <ZoneShell zone="projects">
@@ -19,22 +25,20 @@ export default async function ProjectsPage() {
         <header className="max-w-3xl border-b border-[var(--border-hairline)] pb-10">
           <Pill tone="blue">
             <FolderKanban className="h-3 w-3" />
-            Zone · The Workshop
+            Projects &amp; Research
           </Pill>
           <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
-            Projects
+            Technical Work
           </h1>
           <p className="mt-4 text-base leading-[1.72] text-[var(--text-secondary)]">
-            Software builds, cybersecurity tooling experiments, networking labs, and university
-            engineering work. Each entry opens into a full technical dossier.
+            Personal engineering projects, cybersecurity work, CTF tools, experiments, research
+            explorations, and final-year projects (PFE) — curated honestly with zero filler.
           </p>
         </header>
 
-        <div className="my-8">
-          <PlaceholderNotice message="Template project slots are clearly labeled. Only Ratyverse itself reflects active current work; no fake completed metrics or fabricated repositories are presented." />
+        <div className="mt-10">
+          <ProjectsCatalog projects={bundle.projects} initialCategory={sp.category} />
         </div>
-
-        <ProjectsExplorer projects={projects} />
       </Container>
     </ZoneShell>
   );

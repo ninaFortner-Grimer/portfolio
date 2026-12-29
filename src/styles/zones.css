@@ -1,64 +1,57 @@
-/* Zone-specific atmospheric lighting — same universe, distinct places */
+/* Zone-specific atmospheric lighting across THE RATYVERSE */
 
 [data-zone="entrance"] {
-  --zone-glow-a: rgba(47, 124, 246, 0.22);
-  --zone-glow-b: rgba(40, 22, 68, 0.46);
-  --zone-horizon: rgba(120, 178, 255, 0.19);
-  --zone-grid-opacity: 0.03;
+  --zone-glow-a: rgba(52, 125, 246, 0.20);
+  --zone-glow-b: rgba(94, 58, 178, 0.24);
+  --zone-glow-c: rgba(212, 138, 184, 0.08);
+  --zone-horizon: rgba(124, 178, 255, 0.16);
+  --zone-grid-opacity: 0.024;
 }
 
-[data-zone="identity"] {
-  --zone-glow-a: rgba(58, 102, 184, 0.13);
-  --zone-glow-b: rgba(46, 26, 72, 0.48);
-  --zone-horizon: rgba(112, 146, 212, 0.10);
+[data-zone="about"] {
+  --zone-glow-a: rgba(72, 114, 210, 0.15);
+  --zone-glow-b: rgba(88, 52, 152, 0.26);
+  --zone-glow-c: rgba(212, 138, 184, 0.07);
+  --zone-horizon: rgba(130, 168, 240, 0.12);
   --zone-grid-opacity: 0.015;
 }
 
-[data-zone="engineering"] {
-  --zone-glow-a: rgba(47, 124, 246, 0.18);
-  --zone-glow-b: rgba(18, 34, 68, 0.45);
-  --zone-horizon: rgba(110, 172, 255, 0.16);
-  --zone-grid-opacity: 0.07;
-}
-
-[data-zone="archive"] {
-  --zone-glow-a: rgba(39, 108, 224, 0.17);
-  --zone-glow-b: rgba(24, 16, 46, 0.50);
-  --zone-horizon: rgba(102, 162, 248, 0.13);
-  --zone-grid-opacity: 0.055;
+[data-zone="timeline"] {
+  --zone-glow-a: rgba(52, 125, 246, 0.14);
+  --zone-glow-b: rgba(70, 48, 128, 0.2);
+  --zone-glow-c: rgba(212, 138, 184, 0.05);
+  --zone-horizon: rgba(114, 168, 255, 0.11);
+  --zone-grid-opacity: 0.035;
 }
 
 [data-zone="projects"] {
-  --zone-glow-a: rgba(50, 128, 248, 0.18);
-  --zone-glow-b: rgba(26, 20, 56, 0.44);
-  --zone-horizon: rgba(130, 185, 255, 0.14);
+  --zone-glow-a: rgba(52, 125, 246, 0.17);
+  --zone-glow-b: rgba(84, 54, 164, 0.22);
+  --zone-glow-c: rgba(212, 138, 184, 0.05);
+  --zone-horizon: rgba(130, 185, 255, 0.13);
+  --zone-grid-opacity: 0.038;
+}
+
+[data-zone="writeups"] {
+  --zone-glow-a: rgba(46, 116, 238, 0.18);
+  --zone-glow-b: rgba(92, 58, 168, 0.24);
+  --zone-glow-c: rgba(212, 138, 184, 0.06);
+  --zone-horizon: rgba(108, 166, 252, 0.13);
   --zone-grid-opacity: 0.04;
 }
 
-[data-zone="research"] {
-  --zone-glow-a: rgba(42, 100, 204, 0.15);
-  --zone-glow-b: rgba(38, 22, 66, 0.42);
-  --zone-horizon: rgba(118, 170, 252, 0.14);
-  --zone-grid-opacity: 0.05;
-}
-
-[data-zone="journal"] {
-  --zone-glow-a: rgba(44, 96, 188, 0.12);
-  --zone-glow-b: rgba(22, 18, 44, 0.36);
-  --zone-horizon: rgba(104, 152, 224, 0.10);
+[data-zone="contact"] {
+  --zone-glow-a: rgba(52, 125, 246, 0.16);
+  --zone-glow-b: rgba(76, 48, 140, 0.2);
+  --zone-glow-c: rgba(212, 138, 184, 0.07);
+  --zone-horizon: rgba(134, 186, 255, 0.14);
   --zone-grid-opacity: 0.025;
 }
 
-[data-zone="community"] {
-  --zone-glow-a: rgba(56, 126, 240, 0.17);
-  --zone-glow-b: rgba(34, 22, 62, 0.40);
-  --zone-horizon: rgba(128, 182, 255, 0.14);
-  --zone-grid-opacity: 0.03;
-}
-
-[data-zone="contact"] {
-  --zone-glow-a: rgba(47, 124, 246, 0.16);
-  --zone-glow-b: rgba(24, 16, 48, 0.36);
-  --zone-horizon: rgba(134, 186, 255, 0.16);
-  --zone-grid-opacity: 0.035;
+[data-zone="admin"] {
+  --zone-glow-a: rgba(52, 125, 246, 0.09);
+  --zone-glow-b: rgba(52, 34, 96, 0.16);
+  --zone-glow-c: rgba(212, 138, 184, 0.02);
+  --zone-horizon: rgba(80, 120, 200, 0.06);
+  --zone-grid-opacity: 0.02;
 }

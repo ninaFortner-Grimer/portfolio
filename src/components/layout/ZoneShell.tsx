@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CosmicBackdrop } from "@/components/atmosphere/CosmicBackdrop";
-import type { RatyZone } from "@/types/content";
+import type { RatyZone } from "@/types/ratyverse";
 
 export function ZoneShell({
   zone,

@@ -1,539 +1,435 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Compass,
-  GraduationCap,
-  Lock,
-  Network,
-  Shield,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, FolderKanban, Shield, Trophy } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { CelestialScene } from "@/components/atmosphere/CelestialScene";
-import { CharacterSlot } from "@/components/character/CharacterSlot";
+import { ChibiReaction } from "@/components/character/ChibiSlot";
 import { ZoneShell } from "@/components/layout/ZoneShell";
+import { AcademicTimeline } from "@/components/timeline/AcademicTimeline";
 import {
   Container,
   DifficultyBadge,
   Pill,
-  PlaceholderNotice,
   Reveal,
   SectionHeading,
 } from "@/components/ui/Primitives";
-import {
-  COMMUNITY_TYPE_META,
-  CYBER_CATEGORY_META,
-  LEARNING_STAGE_META,
-  PROJECT_DOMAIN_META,
-  RESEARCH_MATURITY_META,
-  formatShortDate,
-} from "@/lib/constants";
-import { contentRepo } from "@/lib/content";
+import { PROJECT_CATEGORY_META, formatDisplayDate } from "@/lib/constants";
+import { getPublicBundle } from "@/lib/content/repository";
+
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const [
-    profile,
-    academic,
-    writeups,
-    projects,
-    community,
-    skills,
-    research,
-    contactLinks,
-  ] = await Promise.all([
-    contentRepo.getSiteProfile(),
-    contentRepo.getAcademicProfile(),
-    contentRepo.getWriteups(),
-    contentRepo.getProjects(),
-    contentRepo.getCommunityEntries(),
-    contentRepo.getSkillCategories(),
-    contentRepo.getResearchEntries(),
-    contentRepo.getContactLinks(),
-  ]);
+  const bundle = await getPublicBundle();
+  const { settings, timeline, contacts, achievements, projects, writeups } = bundle;
 
-  const featuredWriteups = writeups.filter((w) => w.featured).slice(0, 3);
-  const leadWriteup = featuredWriteups[0];
-  const secondaryWriteups = featuredWriteups.slice(1);
-  const featuredProjects = projects.filter((p) => p.featured).slice(0, 2);
-  const featuredCommunity = community.filter((c) => c.featured).slice(0, 2);
-  const primaryContact = contactLinks.filter((c) => c.isPrimary);
+  const featuredWriteups = (
+    writeups.some((w) => w.featured) ? writeups.filter((w) => w.featured) : writeups
+  ).slice(0, 3);
+
+  const featuredProjects = (
+    projects.some((p) => p.featured) ? projects.filter((p) => p.featured) : projects
+  ).slice(0, 3);
+
+  const featuredAchievements = (
+    achievements.some((a) => a.featured) ? achievements.filter((a) => a.featured) : achievements
+  ).slice(0, 3);
+
+  const researchItems = projects.filter((p) => p.category === "research").slice(0, 2);
+  const primaryContacts = contacts.slice(0, 3);
 
   return (
     <ZoneShell zone="entrance">
-      {/* === 1. CONCISE CINEMATIC HERO === */}
+      {/* === 1. CINEMATIC HERO — 70% VISUAL STORYTELLING === */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <CelestialScene variant="hero" />
+        {/* Full-bleed painted deep-space observatory backdrop */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <Image
+            src="/images/environments/hero-space.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-right opacity-58 sm:opacity-72 lg:opacity-82"
+          />
+          {/* Carefully sculpted left/bottom gradient preserving text legibility */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(96deg, rgba(3,6,15,0.95) 0%, rgba(4,8,20,0.82) 38%, rgba(5,9,20,0.38) 72%, rgba(5,9,20,0.52) 100%), linear-gradient(180deg, rgba(3,6,15,0.35) 0%, transparent 32%, rgba(5,9,20,0.94) 100%)",
+            }}
+          />
+        </div>
 
-        <Container className="relative z-10 py-14 sm:py-16 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
-            <div>
+        <Container className="relative z-10 py-14 sm:py-18 lg:py-22">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
+            <div className="max-w-xl">
               <div className="flex flex-wrap items-center gap-2.5">
                 <Pill tone="blue">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-electric-bright)] animate-subtle-pulse" />
-                  {profile.universeName}
+                  {settings.universeName}
                 </Pill>
-                <Pill tone="muted">{profile.locationLabel}</Pill>
+                <Pill tone="pink">Cybersecurity · Research</Pill>
               </div>
 
-              <h1 className="mt-6 font-display text-4xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl lg:text-[62px] lg:leading-[1.04]">
-                R4T3DJ
-                <span className="mt-2 block text-[0.44em] font-medium tracking-[-0.015em] text-[var(--accent-ice)]">
-                  Computer Science Engineering &amp; Cybersecurity Direction
-                </span>
+              <h1 className="mt-6 font-display text-5xl font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-6xl lg:text-[76px] lg:leading-[0.98]">
+                {settings.handle}
               </h1>
 
-              <p className="mt-5 max-w-xl text-[15.5px] leading-[1.7] text-[var(--text-secondary)] sm:text-[16.5px]">
-                {profile.shortIntro}
+              <p className="mt-4 font-display text-lg font-medium tracking-[-0.015em] text-[var(--accent-ice-soft)] sm:text-xl">
+                {settings.heroTagline}
               </p>
 
-              {/* Immediate recruiter & technical actions */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <p className="mt-4 max-w-lg text-[15px] leading-[1.72] text-[var(--text-secondary)]">
+                {settings.heroIntro}
+              </p>
+
+              {/* Immediate primary destinations */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/archive"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent-electric)] bg-[var(--accent-electric)] px-5 py-2.5 text-sm font-medium text-white shadow-[0_6px_28px_rgba(47,124,246,0.34)] transition hover:bg-[var(--accent-electric-bright)]"
+                  href="/writeups"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent-electric)] bg-[linear-gradient(135deg,#347df6,#5b4be3)] px-5 py-2.5 text-sm font-medium text-white shadow-[0_8px_32px_rgba(52,125,246,0.34)] transition hover:brightness-110"
                 >
-                  Enter Cyber Archive
+                  <BookOpen className="h-4 w-4" />
+                  Explore Writeups
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/projects"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[rgba(10,19,38,0.72)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] backdrop-blur-md transition hover:border-[var(--border-active)] hover:bg-[rgba(16,30,58,0.85)]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[rgba(7,13,28,0.72)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] backdrop-blur-md transition hover:border-[var(--border-active)] hover:bg-[rgba(14,25,48,0.86)]"
                 >
-                  View Projects
+                  <FolderKanban className="h-4 w-4 text-[var(--accent-ice)]" />
+                  Projects &amp; Research
                 </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--accent-ice)] transition hover:bg-[rgba(158,197,255,0.08)]"
-                >
-                  Contact
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              {/* Compact Academic Identity Strip visible without heavy scrolling */}
-              <div className="mt-9 grid gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-3">
-                <div>
-                  <p className="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                    University
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-                    USDB · Blida 1
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)]">{academic.country}</p>
-                </div>
-                <div>
-                  <p className="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                    Academic Track
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-                    {academic.program}
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)]">Developing student profile</p>
-                </div>
-                <div>
-                  <p className="font-mono-tech text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                    Primary Focus
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-                    Web Security &amp; CTF
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)]">Crypto, PQC &amp; Networking</p>
-                </div>
               </div>
             </div>
 
-            {/* Integrated Phase 4 Character Composition Frame */}
-            <div className="mx-auto w-full max-w-[390px] lg:ml-auto lg:mr-0">
-              <CharacterSlot
-                pose="Calm, observant three-quarter stance — looking slightly past the viewer toward orbital lights"
-                outfit="cybersecurity"
-                aspect="hero"
-                note="Integrated hero framing: cool electric-blue rim light from upper right, deep midnight shadow falloff, soft-square black glasses, light-brown eyes, dusty cream headphones, zero facial marks."
+            {/* Integrated Original Main Character Illustration */}
+            <div className="relative mx-auto w-full max-w-[390px] lg:ml-auto lg:mr-0 lg:max-w-[430px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 rounded-full opacity-55 blur-3xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 55% 40%, rgba(52,125,246,0.35), rgba(123,92,245,0.22) 52%, transparent 76%)",
+                }}
               />
+              <div
+                className="relative aspect-[3/4] overflow-hidden rounded-[26px] border border-[rgba(166,203,255,0.18)] shadow-[0_28px_80px_rgba(1,3,10,0.75)]"
+                style={{
+                  maskImage: "linear-gradient(180deg, black 82%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(180deg, black 82%, transparent 100%)",
+                }}
+              >
+                <Image
+                  src="/images/character/hero-main.jpg"
+                  alt="R4T3DJ — original anime protagonist portrait inside THE RATYVERSE"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 90vw, 430px"
+                  className="object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 50% 35%, transparent 55%, rgba(4,8,20,0.5) 100%), linear-gradient(180deg, transparent 70%, rgba(5,9,20,0.85) 100%)",
+                  }}
+                />
+              </div>
             </div>
-          </div>
-
-          <div className="mt-10">
-            <PlaceholderNotice message={profile.honestNote} />
           </div>
         </Container>
       </section>
 
-      {/* === 2. FEATURED CYBER ARCHIVE (FLAGSHIP) === */}
+      {/* === 2. FLAGSHIP WRITEUPS ENTRY (VISUAL FEATURE) === */}
       <section className="py-20">
         <Container>
           <Reveal>
-            <SectionHeading
-              eyebrow="Flagship Library · 01"
-              title="Cyber Archive"
-              description="An investigative knowledge space for CTF writeups, web security audits, cryptography notes, networking traces, and technical explorations."
-              action={
-                <div className="flex items-center gap-3">
+            <div className="grid items-center gap-8 overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[linear-gradient(155deg,rgba(9,18,38,0.88),rgba(4,8,20,0.95))] lg:grid-cols-[1.08fr_0.92fr]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden lg:aspect-auto lg:h-full lg:min-h-[360px]">
+                <Image
+                  src="/images/character/writeups-interface.jpg"
+                  alt="R4T3DJ investigating orbital geometric interfaces inside the Ratyverse archive"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  className="object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, transparent 62%, rgba(5,10,22,0.96) 100%), linear-gradient(180deg, transparent 72%, rgba(5,10,22,0.75) 100%)",
+                  }}
+                />
+              </div>
+
+              <div className="p-7 sm:p-10 lg:pl-6">
+                <Pill tone="violet">
+                  <Shield className="h-3 w-3" />
+                  Independent Publication
+                </Pill>
+                <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                  Writeups Archive
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Technical CTF analyses, methodology breakdowns, observations, and references —
+                  organized separately from projects with search, category, difficulty, and
+                  platform filtering.
+                </p>
+
+                {featuredWriteups.length > 0 ? (
+                  <ul className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                    {featuredWriteups.map((w) => (
+                      <li key={w.id}>
+                        <Link
+                          href={`/writeups/${w.slug}`}
+                          className="group flex items-center justify-between gap-3 py-3 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-ice-soft)]">
+                              {w.title}
+                            </p>
+                            <p className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                              {w.category.toUpperCase()} · {formatDisplayDate(w.publishedDate)}
+                            </p>
+                          </div>
+                          <DifficultyBadge difficulty={w.difficulty} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="mt-6">
+                    <ChibiReaction
+                      mood="curious"
+                      message="First writeups are being prepared and will appear here directly once published."
+                    />
+                  </div>
+                )}
+
+                <div className="mt-7">
                   <Link
-                    href="/archive/competitions"
-                    className="text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent-ice)]"
+                    href="/writeups"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-electric)] bg-[rgba(52,125,246,0.14)] px-4.5 py-2.5 text-sm font-medium text-[var(--accent-ice-soft)] transition hover:bg-[rgba(52,125,246,0.24)]"
                   >
-                    Competition History
-                  </Link>
-                  <Link
-                    href="/archive"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ice-soft)] transition hover:border-[var(--border-electric)] hover:bg-[rgba(47,124,246,0.12)]"
-                  >
-                    Browse Full Archive
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    Open Writeups Archive
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-              }
-            />
+              </div>
+            </div>
           </Reveal>
+        </Container>
+      </section>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.25fr_0.95fr]">
-            {/* Lead featured entry */}
-            {leadWriteup ? (
-              <Reveal delay={0.05}>
+      {/* === 3. ABOUT / IDENTITY PREVIEW === */}
+      <section className="border-t border-[var(--border-hairline)] py-20">
+        <Container>
+          <Reveal>
+            <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+              <div>
+                <p className="font-mono-tech text-[11px] tracking-[0.16em] text-[var(--accent-ice)] uppercase">
+                  Identity · 01
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
+                  {settings.aboutHeadline}
+                </h2>
+              </div>
+              <div className="space-y-5">
+                <p className="text-[15.5px] leading-[1.78] text-[var(--text-secondary)]">
+                  {settings.aboutBody.split("\n\n")[0]}
+                </p>
                 <Link
-                  href={`/archive/writeups/${leadWriteup.slug}`}
-                  className="surface-panel surface-panel-hover group flex h-full flex-col justify-between rounded-2xl p-7 sm:p-8"
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] transition hover:text-[var(--accent-ice-soft)]"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone="blue">
-                        <Shield className="h-3 w-3" />
-                        {CYBER_CATEGORY_META[leadWriteup.category].label}
-                      </Pill>
-                      <DifficultyBadge difficulty={leadWriteup.difficulty} />
-                      <Pill tone="placeholder">Template</Pill>
-                    </div>
-                    <h3 className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition group-hover:text-[var(--accent-ice-soft)]">
-                      {leadWriteup.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {leadWriteup.summary}
-                    </p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {leadWriteup.tools.slice(0, 4).map((tool) => (
-                        <span
-                          key={tool}
-                          className="font-mono-tech rounded-md border border-[var(--border-hairline)] bg-[rgba(4,9,20,0.6)] px-2 py-1 text-[11px] text-[var(--text-muted)]"
-                        >
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-8 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
-                    <span className="font-mono-tech">{formatShortDate(leadWriteup.date)}</span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-ice)] transition group-hover:translate-x-0.5">
-                      Read Writeup <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ) : null}
-
-            {/* Companion editorial rows */}
-            <div className="flex flex-col divide-y divide-[var(--border-hairline)] rounded-2xl border border-[var(--border-hairline)] bg-[rgba(6,12,26,0.66)]">
-              {secondaryWriteups.map((item, idx) => (
-                <Reveal key={item.id} delay={0.08 * (idx + 1)}>
-                  <Link
-                    href={`/archive/writeups/${item.slug}`}
-                    className="group block p-6 transition hover:bg-[rgba(47,124,246,0.06)]"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill>{CYBER_CATEGORY_META[item.category].shortLabel}</Pill>
-                      <DifficultyBadge difficulty={item.difficulty} />
-                      <span className="ml-auto font-mono-tech text-[11px] text-[var(--text-muted)]">
-                        {formatShortDate(item.date)}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 font-display text-lg font-semibold text-[var(--text-primary)] transition group-hover:text-[var(--accent-ice-soft)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-[var(--text-secondary)]">
-                      {item.summary}
-                    </p>
-                  </Link>
-                </Reveal>
-              ))}
-              <div className="flex flex-wrap items-center justify-between gap-2 p-5 text-xs">
-                <span className="text-[var(--text-muted)]">
-                  Focus: Web · Crypto/PQC · Network · Linux
-                </span>
-                <Link
-                  href="/archive"
-                  className="shrink-0 font-mono-tech text-[var(--accent-ice)] hover:underline"
-                >
-                  Filter all →
+                  Read About / Identity <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-          </div>
+          </Reveal>
         </Container>
       </section>
 
-      {/* === 3. FEATURED PROJECTS === */}
+      {/* === 4. SELECTED PROJECTS & RESEARCH === */}
       <section className="border-t border-[var(--border-hairline)] py-20">
         <Container>
           <Reveal>
             <SectionHeading
-              eyebrow="Selected Engineering · 02"
-              title="Projects"
-              description="Software engineering, security tooling labs, and academic builds — each opening into a structured technical dossier."
+              eyebrow="Technical Work · 02"
+              title="Projects & Research"
+              description="Personal software builds, cybersecurity tools, CTF work, experiments, and research explorations."
               action={
                 <Link
                   href="/projects"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] transition hover:text-[var(--accent-ice-soft)]"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] hover:text-[var(--accent-ice-soft)]"
                 >
-                  All projects <ArrowRight className="h-4 w-4" />
+                  View all <ArrowRight className="h-4 w-4" />
                 </Link>
               }
             />
           </Reveal>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            {featuredProjects.map((project, idx) => (
-              <Reveal key={project.id} delay={idx * 0.08}>
+          {featuredProjects.length > 0 ? (
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {featuredProjects.map((project) => (
                 <Link
+                  key={project.id}
                   href={`/projects/${project.slug}`}
-                  className="surface-panel surface-panel-hover group flex h-full flex-col justify-between rounded-2xl p-7"
+                  className="surface-panel surface-panel-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Pill tone={project.isPlaceholder ? "placeholder" : "blue"}>
-                        {PROJECT_DOMAIN_META[project.domain]}
-                      </Pill>
-                      <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                        {project.dateRange}
-                      </span>
+                  {project.coverImage ? (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)]">
+                      <Image
+                        src={project.coverImage}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
                     </div>
-                    <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] transition group-hover:text-[var(--accent-ice-soft)]">
-                      {project.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {project.summary}
-                    </p>
-                  </div>
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies.slice(0, 4).map((tech) => (
-                        <span
-                          key={tech}
-                          className="font-mono-tech text-[11px] text-[var(--text-muted)]"
-                        >
-                          {tech}
-                          <span className="mx-1.5 text-[var(--text-dim)]">·</span>
-                        </span>
-                      ))}
+                  ) : null}
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <Pill tone="blue">{PROJECT_CATEGORY_META[project.category]}</Pill>
+                      <h3 className="mt-3.5 font-display text-xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-ice-soft)]">
+                        {project.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-sm text-[var(--text-secondary)]">
+                        {project.summary}
+                      </p>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent-ice)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
+                      <span>{project.projectDate || project.projectStatus}</span>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--accent-ice)]" />
+                    </div>
                   </div>
                 </Link>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[rgba(7,13,28,0.56)] p-8 sm:flex-row sm:items-center">
+              <div className="max-w-xl">
+                <p className="font-display text-lg font-medium text-[var(--text-primary)]">
+                  Projects are intentionally kept empty until real work is published.
+                </p>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                  No fabricated demos or filler cards. New personal, cybersecurity, CTF, and
+                  research entries appear here as they are published.
+                </p>
+              </div>
+              <Link
+                href="/projects"
+                className="shrink-0 rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--accent-ice-soft)] transition hover:border-[var(--border-electric)]"
+              >
+                Open Projects →
+              </Link>
+            </div>
+          )}
+
+          {researchItems.length > 0 ? (
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+              <span className="font-mono-tech uppercase">Research spotlight:</span>
+              {researchItems.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/projects/${r.slug}`}
+                  className="text-[var(--accent-ice)] hover:underline"
+                >
+                  {r.title}
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </Container>
       </section>
 
-      {/* === 4. COMMUNITY CONTRIBUTIONS (EARLY & PROMINENT) === */}
+      {/* === 5. CYBERSECURITY ACHIEVEMENTS === */}
       <section className="border-t border-[var(--border-hairline)] py-20">
         <Container>
           <Reveal>
             <SectionHeading
-              eyebrow="Collaboration & Events · 03"
-              title="Community Contributions"
-              description="Student clubs, technical communities, workshops, organization, and volunteering — presented with clear roles and personal contribution."
-              action={
-                <Link
-                  href="/community"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] transition hover:text-[var(--accent-ice-soft)]"
-                >
-                  View community <ArrowRight className="h-4 w-4" />
-                </Link>
-              }
+              eyebrow="Verified Milestones · 03"
+              title="Cybersecurity Achievements"
+              description="Only real, verified milestones published directly by R4T3DJ."
             />
           </Reveal>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {featuredCommunity.map((entry, idx) => (
-              <Reveal key={entry.id} delay={idx * 0.08}>
-                <div className="surface-panel flex h-full flex-col justify-between rounded-2xl p-6 sm:p-7">
+          {featuredAchievements.length > 0 ? (
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {featuredAchievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  className="surface-panel flex flex-col justify-between rounded-2xl p-6"
+                >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone="blue">
-                        <Users className="h-3 w-3" />
-                        {COMMUNITY_TYPE_META[entry.entryType]}
-                      </Pill>
-                      <Pill tone="placeholder">Placeholder Slot</Pill>
+                    <div className="flex items-center justify-between gap-2">
+                      <Trophy className="h-4 w-4 text-[var(--accent-ice)]" />
+                      <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                        {ach.dateLabel}
+                      </span>
                     </div>
                     <h3 className="mt-4 font-display text-lg font-semibold text-[var(--text-primary)]">
-                      {entry.title}
+                      {ach.title}
                     </h3>
-                    <p className="mt-1 font-mono-tech text-xs text-[var(--accent-ice)]">
-                      {entry.role}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {entry.summary}
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {ach.description}
                     </p>
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
-                    <span className="font-mono-tech">{entry.dateLabel}</span>
-                    <Link
-                      href="/community"
-                      className="text-[var(--accent-ice)] hover:underline"
+                  {ach.proofUrl ? (
+                    <a
+                      href={ach.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-ice)] hover:underline"
                     >
-                      Details →
-                    </Link>
-                  </div>
+                      Verify <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
                 </div>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[rgba(7,13,28,0.5)] px-6 py-7">
+              <p className="text-sm text-[var(--text-secondary)]">
+                No public achievements listed yet — intentionally free of invented awards, badges,
+                or rankings.
+              </p>
+            </div>
+          )}
         </Container>
       </section>
 
-      {/* === 5. SKILLS & TECHNOLOGIES (NO FAKE % BARS) === */}
-      <section className="border-t border-[var(--border-hairline)] py-20">
+      {/* === 6. MINIMAL 5-YEAR ACADEMIC TIMELINE === */}
+      <section id="timeline" className="scroll-mt-24 border-t border-[var(--border-hairline)] py-20">
         <Container>
           <Reveal>
             <SectionHeading
-              eyebrow="Technical Foundations · 04"
-              title="Skills & Technologies"
-              description="Organized honestly by learning stage — coursework, exploring, practicing, or applied — without arbitrary progress bars or inflated scores."
-              action={
-                <Link
-                  href="/engineering"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] transition hover:text-[var(--accent-ice-soft)]"
-                >
-                  Full Engineering Profile <ArrowRight className="h-4 w-4" />
-                </Link>
-              }
+              eyebrow="Progression · 04"
+              title="Academic Timeline"
+              description="Five-year cycle toward Security Engineering — concise by design."
             />
           </Reveal>
-
-          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--border-hairline)] md:grid-cols-2">
-            {skills.map((cat) => (
-              <div key={cat.id} className="bg-[#071022]/90 p-6 sm:p-7">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                    {cat.name}
-                  </h3>
-                  {cat.slug === "cybersecurity" ? (
-                    <Lock className="h-4 w-4 text-[var(--accent-ice)]" />
-                  ) : cat.slug === "cs-fundamentals" ? (
-                    <GraduationCap className="h-4 w-4 text-[var(--accent-ice)]" />
-                  ) : (
-                    <Network className="h-4 w-4 text-[var(--accent-ice)]" />
-                  )}
-                </div>
-                <ul className="mt-4 divide-y divide-[var(--border-hairline)]">
-                  {cat.items.slice(0, 4).map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
-                    >
-                      <span className="text-[var(--text-primary)]">{item.name}</span>
-                      <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                        {LEARNING_STAGE_META[item.stage].label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="mt-10">
+            <AcademicTimeline entries={timeline} />
           </div>
         </Container>
       </section>
 
-      {/* === 6. RESEARCH INTERESTS + QUIET PERSONAL IDENTITY (70/30 BALANCE) === */}
-      <section className="border-t border-[var(--border-hairline)] py-20">
-        <Container>
-          <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr]">
-            <Reveal>
-              <p className="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-ice)] uppercase">
-                Developing Curiosity · 05
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">
-                Research Interests
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Early questions and reading notes — clearly distinguished from completed research.
-              </p>
-              <div className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                {research.slice(0, 3).map((entry) => (
-                  <Link
-                    key={entry.id}
-                    href={`/research/${entry.slug}`}
-                    className="group flex flex-col gap-2 py-4 transition hover:bg-[rgba(47,124,246,0.04)] sm:flex-row sm:items-center sm:justify-between sm:px-2"
-                  >
-                    <div>
-                      <p className="font-display text-[15.5px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-ice-soft)]">
-                        {entry.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                        {entry.coreQuestion}
-                      </p>
-                    </div>
-                    <Pill tone="purple" className="shrink-0 self-start sm:self-center">
-                      {RESEARCH_MATURITY_META[entry.maturityStage].label}
-                    </Pill>
-                  </Link>
-                ))}
-              </div>
-              <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium">
-                <Link href="/research" className="text-[var(--accent-ice)] hover:underline">
-                  Explore Research →
-                </Link>
-                <Link href="/journal" className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-                  <BookOpen className="h-3.5 w-3.5" /> Read Journal
-                </Link>
-              </div>
-            </Reveal>
-
-            {/* Quiet personal glimpse (~30% side) */}
-            <Reveal delay={0.1}>
-              <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[linear-gradient(160deg,rgba(20,16,40,0.45)_0%,rgba(7,13,27,0.88)_65%)] p-7">
-                <div>
-                  <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] tracking-[0.14em] text-[var(--text-muted)] uppercase">
-                    <Compass className="h-3.5 w-3.5 text-[var(--accent-ice)]" />
-                    Behind the handle
-                  </div>
-                  <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                    Curious by default.
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    Beyond terminals and coursework: astronomy, mystery stories, psychology,
-                    chess, literature, philosophy, and figuring out why systems — technical or
-                    human — behave the way they do.
-                  </p>
-                </div>
-                <div className="mt-7 pt-5 border-t border-[var(--border-hairline)]">
-                  <Link
-                    href="/identity"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-ice)] transition hover:text-[var(--accent-ice-soft)]"
-                  >
-                    Step into Identity <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
-
-      {/* === 7. DIRECT CONTACT BAND === */}
+      {/* === 7. CONTACT & EXTERNAL PROFILES === */}
       <section className="border-t border-[var(--border-hairline)] pt-20 pb-8">
         <Container>
-          <div className="flex flex-col gap-8 rounded-2xl border border-[var(--border-subtle)] bg-[linear-gradient(135deg,rgba(12,25,52,0.78)_0%,rgba(6,12,26,0.92)_65%,rgba(30,18,52,0.42)_100%)] p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-8 rounded-[26px] border border-[var(--border-subtle)] bg-[linear-gradient(135deg,rgba(12,24,52,0.82)_0%,rgba(6,11,24,0.92)_62%,rgba(42,24,72,0.36)_100%)] p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <p className="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-ice)] uppercase">
-                Open Channel
+              <p className="font-mono-tech text-[11px] tracking-[0.16em] text-[var(--accent-ice)] uppercase">
+                Connect · 05
               </p>
               <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
-                Want to collaborate, discuss security, or connect?
+                Open channel for thoughtful conversations.
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {profile.availabilityNote}
+                {settings.availabilityNote}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -541,16 +437,16 @@ export default async function HomePage() {
                 href="/contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent-electric)] bg-[var(--accent-electric)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-electric-bright)]"
               >
-                Open Contact Page
+                Contact &amp; Profiles
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              {primaryContact.slice(1, 3).map((link) => (
+              {primaryContacts.map((link) => (
                 <a
                   key={link.id}
                   href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[rgba(6,12,26,0.65)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
+                  target={link.url.startsWith("http") ? "_blank" : undefined}
+                  rel={link.url.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[rgba(6,12,26,0.7)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
                 >
                   {link.label}
                   <ArrowUpRight className="h-3.5 w-3.5" />

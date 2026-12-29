@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, GitBranch } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, GitBranch } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/content/MarkdownRenderer";
 import { ZoneShell } from "@/components/layout/ZoneShell";
-import {
-  Container,
-  MediaPlaceholder,
-  Pill,
-  PlaceholderNotice,
-} from "@/components/ui/Primitives";
-import { PROJECT_DOMAIN_META } from "@/lib/constants";
-import { contentRepo } from "@/lib/content";
+import { Container, Pill } from "@/components/ui/Primitives";
+import { PROJECT_CATEGORY_META, PROJECT_LIFECYCLE_META } from "@/lib/constants";
+import { getPublishedProjectBySlug } from "@/lib/content/repository";
 
-export async function generateStaticParams() {
-  const projects = await contentRepo.getProjects();
-  return projects.map((p) => ({ slug: p.slug }));
-}
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -24,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await contentRepo.getProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) return { title: "Project Not Found" };
   return { title: project.title, description: project.summary };
 }
@@ -35,7 +28,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await contentRepo.getProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) notFound();
 
   return (
@@ -51,9 +44,13 @@ export default async function ProjectDetailPage({
 
         <header className="mt-6 border-b border-[var(--border-hairline)] pb-9">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone="blue">{PROJECT_DOMAIN_META[project.domain]}</Pill>
-            <Pill tone="muted">{project.projectStatus}</Pill>
-            {project.isPlaceholder ? <Pill tone="placeholder">Template Dossier</Pill> : null}
+            <Pill tone="blue">{PROJECT_CATEGORY_META[project.category]}</Pill>
+            <Pill tone="muted">{PROJECT_LIFECYCLE_META[project.projectStatus]}</Pill>
+            {project.projectDate ? (
+              <span className="font-mono-tech text-xs text-[var(--text-muted)]">
+                {project.projectDate}
+              </span>
+            ) : null}
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
             {project.title}
@@ -62,16 +59,18 @@ export default async function ProjectDetailPage({
             {project.summary}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.technologies.map((tech) => (
-              <span
-                key={tech}
-                className="font-mono-tech rounded-md border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.7)] px-2.5 py-1 text-xs text-[var(--accent-ice-soft)]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
+          {project.technologies.length > 0 ? (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {project.technologies.map((tech) => (
+                <span
+                  key={tech}
+                  className="font-mono-tech rounded-md border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.75)] px-2.5 py-1 text-xs text-[var(--accent-ice-soft)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          ) : null}
 
           <div className="mt-6 flex flex-wrap gap-3 text-xs">
             {project.githubUrl ? (
@@ -81,134 +80,68 @@ export default async function ProjectDetailPage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 py-2 text-[var(--text-primary)] hover:border-[var(--border-electric)]"
               >
-                <GitBranch className="h-3.5 w-3.5" /> GitHub Repository
+                <GitBranch className="h-3.5 w-3.5" /> Source Repository
               </a>
-            ) : (
-              <span className="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[var(--border-hairline)] px-3 py-1.5 text-[var(--text-muted)]">
-                <GitBranch className="h-3.5 w-3.5" /> Repo link pending Phase 5
-              </span>
-            )}
+            ) : null}
             {project.demoUrl ? (
               <a
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-electric)] px-3.5 py-2 text-[var(--accent-ice-soft)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-electric)] bg-[rgba(52,125,246,0.14)] px-3.5 py-2 text-[var(--accent-ice-soft)]"
               >
                 Live Demo <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+            {project.docsUrl ? (
+              <a
+                href={project.docsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] px-3.5 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <FileText className="h-3.5 w-3.5" /> Documentation
               </a>
             ) : null}
           </div>
         </header>
 
-        {project.isPlaceholder ? (
-          <div className="my-7">
-            <PlaceholderNotice />
+        {project.coverImage ? (
+          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-[var(--border-hairline)]">
+            <Image
+              src={project.coverImage}
+              alt={project.title}
+              fill
+              sizes="(max-width: 900px) 100vw, 880px"
+              className="object-cover"
+            />
           </div>
         ) : null}
 
-        <div className="mt-8 space-y-12">
-          {/* Motivation & Objectives */}
-          <section className="grid gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.68)] p-6">
-              <h2 className="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-ice)] uppercase">
-                Problem / Motivation
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.motivation}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.68)] p-6">
-              <h2 className="font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-ice)] uppercase">
-                Objectives
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                {project.objectives.map((o) => (
-                  <li key={o} className="flex gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-electric-bright)]" />
-                    <span>{o}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+        {project.bodyMarkdown ? (
+          <div className="mt-10">
+            <MarkdownRenderer content={project.bodyMarkdown} />
+          </div>
+        ) : null}
 
-          {/* Architecture */}
-          <section>
-            <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-              Architecture
-            </h2>
-            <div className="mt-3">
-              <MarkdownRenderer content={project.architectureMarkdown} />
-            </div>
-          </section>
-
-          {/* Implementation & Contribution */}
-          <section className="grid gap-6 sm:grid-cols-2">
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.62)] p-6">
-              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                Implementation Notes
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.implementationMarkdown}
-              </p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[rgba(8,16,33,0.62)] p-6">
-              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                Personal Contribution
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.personalContribution}
-              </p>
-            </div>
-          </section>
-
-          {/* Challenges, Results, Lessons */}
-          <section className="grid gap-6 border-t border-[var(--border-hairline)] pt-8 md:grid-cols-3">
-            <div>
-              <h3 className="font-mono-tech text-[11px] tracking-[0.12em] text-[var(--accent-ice)] uppercase">
-                Challenges
-              </h3>
-              <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                {project.challenges.map((c) => (
-                  <li key={c}>• {c}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-mono-tech text-[11px] tracking-[0.12em] text-[var(--accent-ice)] uppercase">
-                Results
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {project.results}
-              </p>
-            </div>
-            <div>
-              <h3 className="font-mono-tech text-[11px] tracking-[0.12em] text-[var(--accent-ice)] uppercase">
-                Lessons Learned
-              </h3>
-              <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
-                {project.lessonsLearned.map((l) => (
-                  <li key={l}>• {l}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          {/* Gallery */}
-          {project.gallery.length > 0 ? (
-            <section className="border-t border-[var(--border-hairline)] pt-8">
-              <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-                Screenshots &amp; Diagrams
-              </h2>
-              <div className="mt-5 grid gap-6 sm:grid-cols-2">
-                {project.gallery.map((asset) => (
-                  <MediaPlaceholder key={asset.id} asset={asset} />
-                ))}
+        {project.galleryUrls.length > 0 ? (
+          <div className="mt-12 grid gap-4 sm:grid-cols-2">
+            {project.galleryUrls.map((url, idx) => (
+              <div
+                key={url}
+                className="relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--border-hairline)]"
+              >
+                <Image
+                  src={url}
+                  alt={`${project.title} screenshot ${idx + 1}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 440px"
+                  className="object-cover"
+                />
               </div>
-            </section>
-          ) : null}
-        </div>
+            ))}
+          </div>
+        ) : null}
       </Container>
     </ZoneShell>
   );
